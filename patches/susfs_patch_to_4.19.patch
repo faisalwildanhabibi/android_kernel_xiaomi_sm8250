@@ -1474,8 +1474,9 @@ diff --git a/fs/proc/fd.c b/fs/proc/fd.c
 index 81882a132..8e0265f59 100644
 --- a/fs/proc/fd.c
 +++ b/fs/proc/fd.c
-@@ -12,11 +12,22 @@
+@@ -12,11 +12,23 @@
  #include <linux/fs.h>
++#include <linux/ptrace.h>
  
  #include <linux/proc_fs.h>
 +#ifdef CONFIG_KSU_SUSFS
