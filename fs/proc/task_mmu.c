@@ -389,12 +389,6 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
 
 	if (file) {
 		struct inode *inode = file_inode(vma->vm_file);
-		if (is_anonymized_vma_file(file)) {
-			show_vma_header_prefix(m, vma->vm_start, vma->vm_end,
-					       flags, 0, 0, 0);
-			seq_putc(m, '\n');
-			return;
-		}
 		dev = inode->i_sb->s_dev;
 		ino = inode->i_ino;
 		pgoff = ((loff_t)vma->vm_pgoff) << PAGE_SHIFT;
