@@ -328,16 +328,31 @@ static int is_stack(struct vm_area_struct *vma)
 		vma->vm_end >= vma->vm_mm->start_stack;
 }
 
-static inline bool is_hidden_memfd(struct file *file)
+static inline bool is_anonymized_vma_file(struct file *file)
 {
+	static const char * const sensitive_tokens[] = {
+		"frida", "alexluthor", "gum-js", "linjector",
+		"zygisk", "zn_loader", "libzn",
+		"lsposed", "lspd", "xposed",
+		"riru", "magisk", "bakasu", "ksud", "susfs",
+	};
 	const char *name;
+	size_t i;
 
 	if (!file || !file->f_path.dentry)
 		return false;
 	name = file->f_path.dentry->d_name.name;
 	if (!name)
 		return false;
-	return !strncmp(name, "memfd:", 6) && strstr(name, "frida");
+	if (!strncmp(name, "memfd:", 6) && strncmp(name, "memfd:jit-", 10))
+		return true;
+	if (!strcmp(name, "su") || !strcmp(name, "ksu"))
+		return true;
+	for (i = 0; i < ARRAY_SIZE(sensitive_tokens); i++) {
+		if (strstr(name, sensitive_tokens[i]))
+			return true;
+	}
+	return false;
 }
 
 static void show_vma_header_prefix(struct seq_file *m,
@@ -374,8 +389,12 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
 
 	if (file) {
 		struct inode *inode = file_inode(vma->vm_file);
-		if (is_hidden_memfd(file))
+		if (is_anonymized_vma_file(file)) {
+			show_vma_header_prefix(m, vma->vm_start, vma->vm_end,
+					       flags, 0, 0, 0);
+			seq_putc(m, '\n');
 			return;
+		}
 		dev = inode->i_sb->s_dev;
 		ino = inode->i_ino;
 		pgoff = ((loff_t)vma->vm_pgoff) << PAGE_SHIFT;
@@ -864,9 +883,6 @@ static int show_smap(struct seq_file *m, void *v)
 	memset(&mss, 0, sizeof(mss));
 
 	smap_gather_stats(vma, &mss);
-
-	if (vma->vm_file && is_hidden_memfd(vma->vm_file))
-		return 0;
 
 	show_map_vma(m, vma);
 	if (vma_get_anon_name(vma)) {

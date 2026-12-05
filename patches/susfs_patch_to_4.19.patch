@@ -1634,12 +1634,16 @@ index f18c2b8c0f1f..7dc95e97c174 100644
  static void
  show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
  {
-@@ -374,11 +385,38 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
+@@ -391,15 +402,42 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
  
  	if (file) {
  		struct inode *inode = file_inode(vma->vm_file);
- 		if (is_hidden_memfd(file))
+ 		if (is_anonymized_vma_file(file)) {
+ 			show_vma_header_prefix(m, vma->vm_start, vma->vm_end,
+ 					       flags, 0, 0, 0);
+ 			seq_putc(m, '\n');
  			return;
+ 		}
 +#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
 +		if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
 +			char *spoofed_redirected_name = NULL;
