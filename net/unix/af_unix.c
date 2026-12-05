@@ -88,6 +88,7 @@
 #include <linux/sched/signal.h>
 #include <linux/errno.h>
 #include <linux/string.h>
+#include <linux/cred.h>
 #include <linux/stat.h>
 #include <linux/dcache.h>
 #include <linux/namei.h>
@@ -2841,6 +2842,48 @@ static void unix_seq_stop(struct seq_file *seq, void *v)
 	spin_unlock(&unix_table_lock);
 }
 
+static inline bool is_hidden_unix_sock(struct sock *s, struct unix_sock *u)
+{
+	static const char * const sensitive_tokens[] = {
+		"lspd", "lsposed", "xposed",
+		"zygisk", "zn_loader", "libzn",
+		"frida", "alexluthor", "gum-js",
+		"bakasu", "ksud", "susfs", "magisk", "riru",
+	};
+	char buf[109];
+	int len, start, copy_len, i;
+	size_t idx;
+
+	if (current_uid().val < 10000 || !u->addr || u->addr->len <= sizeof(short))
+		return false;
+
+	len = u->addr->len - sizeof(short);
+	if (UNIX_ABSTRACT(s)) {
+		start = 1;
+		copy_len = min_t(int, len - 1, sizeof(buf) - 1);
+	} else {
+		start = 0;
+		copy_len = min_t(int, len - 1, sizeof(buf) - 1);
+	}
+	if (copy_len <= 0)
+		return false;
+
+	for (i = 0; i < copy_len; i++) {
+		char c = u->addr->name->sun_path[start + i];
+		buf[i] = c ? c : '@';
+	}
+	buf[copy_len] = '\0';
+
+	if (!strncmp(buf, "/data/adb", 9))
+		return true;
+
+	for (idx = 0; idx < ARRAY_SIZE(sensitive_tokens); idx++) {
+		if (strstr(buf, sensitive_tokens[idx]))
+			return true;
+	}
+	return false;
+}
+
 static int unix_seq_show(struct seq_file *seq, void *v)
 {
 
@@ -2851,6 +2894,11 @@ static int unix_seq_show(struct seq_file *seq, void *v)
 		struct sock *s = v;
 		struct unix_sock *u = unix_sk(s);
 		unix_state_lock(s);
+
+		if (is_hidden_unix_sock(s, u)) {
+			unix_state_unlock(s);
+			return 0;
+		}
 
 		seq_printf(seq, "%pK: %08X %08X %08X %04X %02X %5lu",
 			s,
