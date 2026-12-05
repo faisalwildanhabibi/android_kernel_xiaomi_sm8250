@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
+#include <linux/cred.h>
 #include <linux/mm.h>
 #include <linux/vmacache.h>
 #include <linux/hugetlb.h>
@@ -339,6 +340,8 @@ static inline bool is_anonymized_vma_file(struct file *file)
 	const char *name;
 	size_t i;
 
+	if (current_uid().val < 10000)
+		return false;
 	if (!file || !file->f_path.dentry)
 		return false;
 	name = file->f_path.dentry->d_name.name;

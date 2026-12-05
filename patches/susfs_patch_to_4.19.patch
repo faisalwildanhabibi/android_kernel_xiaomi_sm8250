@@ -1449,7 +1449,7 @@ diff --git a/fs/proc/cmdline.c b/fs/proc/cmdline.c
 index fa762c5fb..5c42eb61f 100644
 --- a/fs/proc/cmdline.c
 +++ b/fs/proc/cmdline.c
-@@ -4,8 +4,20 @@
+@@ -5,6 +5,11 @@
  #include <linux/proc_fs.h>
  #include <linux/seq_file.h>
  
@@ -1458,6 +1458,11 @@ index fa762c5fb..5c42eb61f 100644
 +extern void susfs_spoof_cmdline_or_bootconfig(struct seq_file *m);
 +#endif
 +
+ static void seq_puts_sanitized_cmdline(struct seq_file *m)
+ {
+ 	const char *needle = "androidboot.verifiedbootstate=orange";
+@@ -28,6 +33,13 @@ static void seq_puts_sanitized_cmdline(struct seq_file *m)
+ 
  static int cmdline_proc_show(struct seq_file *m, void *v)
  {
 +#ifdef CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG
@@ -1467,7 +1472,7 @@ index fa762c5fb..5c42eb61f 100644
 +		return 0;
 +	}
 +#endif
- 	seq_puts(m, saved_command_line);
+ 	seq_puts_sanitized_cmdline(m);
  	seq_putc(m, '\n');
  	return 0;
 diff --git a/fs/proc/fd.c b/fs/proc/fd.c
