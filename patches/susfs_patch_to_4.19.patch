@@ -1282,7 +1282,7 @@ index 13d70db567e0..0ac6f624c545 100644
  	if (mode & ~S_IRWXO)	/* where's F_OK, X_OK, W_OK, R_OK? */
  		return -EINVAL;
  
-@@ -405,7 +418,23 @@ long do_faccessat(int dfd, const char __user *filename, int mode)
+@@ -405,6 +418,22 @@ long do_faccessat(int dfd, const char __user *filename, int mode)
  
  	old_cred = override_creds(override_cred);
  retry:
@@ -1634,7 +1634,7 @@ index f18c2b8c0f1f..7dc95e97c174 100644
  static void
  show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
  {
-@@ -391,15 +402,42 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
+@@ -389,15 +400,42 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
  
  	if (file) {
  		struct inode *inode = file_inode(vma->vm_file);
@@ -1872,7 +1872,7 @@ index f18c2b8c0f1f..7dc95e97c174 100644
  			if (is_vm_hugetlb_page(vma))
  				continue;
  
-@@ -1982,8 +2108,10 @@ static ssize_t reclaim_write(struct file *file, const char __user *buf,
+@@ -1982,7 +2108,9 @@ static ssize_t reclaim_write(struct file *file, const char __user *buf,
  				continue;
  
  			rp.vma = vma;
@@ -2111,7 +2111,7 @@ diff --git a/fs/read_write.c b/fs/read_write.c
 index ec2d20ddd766..acb545229183 100644
 --- a/fs/read_write.c
 +++ b/fs/read_write.c
-@@ -586,8 +586,16 @@ ssize_t ksys_read(unsigned int fd, char __user *buf, size_t count)
+@@ -586,7 +586,15 @@ ssize_t ksys_read(unsigned int fd, char __user *buf, size_t count)
  	return ret;
  }
  
@@ -2499,7 +2499,7 @@ index 376543199..396c23e66 100644
  	if ((flags & ~(AT_SYMLINK_NOFOLLOW | AT_NO_AUTOMOUNT |
  		       AT_EMPTY_PATH | KSTAT_QUERY_FLAGS)) != 0)
  		return -EINVAL;
-@@ -182,7 +253,23 @@ int vfs_statx(int dfd, const char __user *filename, int flags,
+@@ -182,6 +253,22 @@ int vfs_statx(int dfd, const char __user *filename, int flags,
  		lookup_flags |= LOOKUP_EMPTY;
  
  retry:
@@ -6116,7 +6116,7 @@ index be59eee3549b..d370259e5bd7 100644
  		ret = get_user_pages_remote(tsk, mm, addr, 1,
  				gup_flags, &page, &vma, NULL);
  		if (ret <= 0) {
-@@ -4543,6 +4555,9 @@ int __access_remote_vm(struct task_struct *tsk, struct mm_struct *mm,
+@@ -4543,5 +4555,8 @@ int __access_remote_vm(struct task_struct *tsk, struct mm_struct *mm,
  		len -= bytes;
  		buf += bytes;
  		addr += bytes;
