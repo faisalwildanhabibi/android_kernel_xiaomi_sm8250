@@ -218,7 +218,10 @@ scripts/config --file "${OUT_DIR}/.config" \
     -e ZRAM_WRITEBACK \
     -e MQ_IOSCHED_DEADLINE \
     -e MQ_IOSCHED_KYBER \
-    -d SECURITY_SELINUX_DEVELOP
+    -d SECURITY_SELINUX_DEVELOP \
+    -d AUDITSYSCALL \
+    -d IPC_LOGGING \
+    -d DIAG_CHAR
 
 # ==========================================
 # DMA-BUF Sysfs Statistics Configurations
@@ -235,7 +238,9 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
     scripts/config --file "${OUT_DIR}/.config" \
         -e KSU \
         -e KSU_SUSFS \
-        -e NOMOUNT
+        -e NOMOUNT \
+        -d KSU_DEBUG \
+        -d KSU_SUSFS_ENABLE_LOG
     if [ "$KSU_VARIANT" = "custom" ]; then
         scripts/config --file "${OUT_DIR}/.config" \
             -d KSU_PERSISTENT_ADB
