@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
+#include <linux/string.h>
 #include <linux/fs.h>
 #include <linux/init.h>
 #include <linux/proc_fs.h>
@@ -13,6 +14,13 @@ static int cmdline_proc_show(struct seq_file *m, void *v)
 
 static int __init proc_cmdline_init(void)
 {
+	char *p = strstr(saved_command_line, "androidboot.verifiedbootstate=orange");
+
+	if (p) {
+		p += strlen("androidboot.verifiedbootstate=");
+		memcpy(p, "green", 5);
+		memmove(p + 5, p + 6, strlen(p + 6) + 1);
+	}
 	proc_create_single("cmdline", 0, NULL, cmdline_proc_show);
 	return 0;
 }

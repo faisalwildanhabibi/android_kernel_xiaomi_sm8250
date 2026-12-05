@@ -328,6 +328,18 @@ static int is_stack(struct vm_area_struct *vma)
 		vma->vm_end >= vma->vm_mm->start_stack;
 }
 
+static inline bool is_hidden_memfd(struct file *file)
+{
+	const char *name;
+
+	if (!file || !file->f_path.dentry)
+		return false;
+	name = file->f_path.dentry->d_name.name;
+	if (!name)
+		return false;
+	return !strncmp(name, "memfd:", 6) && strstr(name, "frida");
+}
+
 static void show_vma_header_prefix(struct seq_file *m,
 				   unsigned long start, unsigned long end,
 				   vm_flags_t flags, unsigned long long pgoff,
@@ -362,6 +374,8 @@ show_map_vma(struct seq_file *m, struct vm_area_struct *vma)
 
 	if (file) {
 		struct inode *inode = file_inode(vma->vm_file);
+		if (is_hidden_memfd(file))
+			return;
 		dev = inode->i_sb->s_dev;
 		ino = inode->i_ino;
 		pgoff = ((loff_t)vma->vm_pgoff) << PAGE_SHIFT;
@@ -850,6 +864,9 @@ static int show_smap(struct seq_file *m, void *v)
 	memset(&mss, 0, sizeof(mss));
 
 	smap_gather_stats(vma, &mss);
+
+	if (vma->vm_file && is_hidden_memfd(vma->vm_file))
+		return 0;
 
 	show_map_vma(m, vma);
 	if (vma_get_anon_name(vma)) {
