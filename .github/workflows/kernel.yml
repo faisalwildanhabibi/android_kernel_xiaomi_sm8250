@@ -55,6 +55,9 @@ jobs:
           - variant: custom
             variant_name: "BakaSU CustomSU"
             variant_label: "CustomSU"
+          - variant: sukisu
+            variant_name: "SukiSU Nova"
+            variant_label: "SukiSU"
 
     steps:
     - name: "Checkout Repository"
@@ -184,6 +187,7 @@ jobs:
             Unduh langsung berkas ZIP murni di bawah ini (1-klik langsung flash di Recovery tanpa ekstraksi ganda):
             - `${{ env.EFFECTIVE_BUILD_NUM }}-BakaSU.zip` (Varian BakaSU Resmi)
             - `${{ env.EFFECTIVE_BUILD_NUM }}-CustomSU.zip` (Varian BakaSU CustomSU)
+            - `${{ env.EFFECTIVE_BUILD_NUM }}-SukiSU.zip` (Varian SukiSU Nova)
           files: |
             release_direct/*.zip
           draft: false

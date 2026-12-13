@@ -36,6 +36,7 @@ for arg in "$@"; do
         aosp) TARGET_OS="aosp" ;;
         official) KSU_VARIANT="official" ;;
         custom) KSU_VARIANT="custom" ;;
+        sukisu) KSU_VARIANT="sukisu" ;;
         [0-9]*) BUILD_NUM="$arg" ;;
     esac
 done
@@ -93,6 +94,23 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
         fi
         KSU_TAG="CustomSU-SuSFS-NoMount-WG"
         TAG_SHORT="CustomSU"
+    elif [ "$KSU_VARIANT" = "sukisu" ]; then
+        echo "==========================================="
+        echo " [*] Initializing SukiSU Nova (SukiSU-Nova/SukiSU-Nova), SuSFS & NoMount Setup"
+        echo "==========================================="
+        echo "[*] Downloading SukiSU Nova setup script..."
+        KSU_SETUP_TMP=$(mktemp)
+        if curl -LSs -o "$KSU_SETUP_TMP" "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/main/kernel/setup.sh" && [ -s "$KSU_SETUP_TMP" ]; then
+            echo "[+] SukiSU Nova script retrieved successfully."
+            bash "$KSU_SETUP_TMP"
+            rm -f "$KSU_SETUP_TMP"
+        else
+            echo "[-] Failed to retrieve valid SukiSU Nova setup script!"
+            rm -f "$KSU_SETUP_TMP"
+            exit 1
+        fi
+        KSU_TAG="SukiSU-Nova-SuSFS-NoMount-WG"
+        TAG_SHORT="SukiSU"
     else
         echo "==========================================="
         echo " [*] Initializing Official BakaSU (Baka-SU/BakaSU), SuSFS & NoMount Setup"
