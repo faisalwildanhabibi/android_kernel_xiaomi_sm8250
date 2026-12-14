@@ -100,9 +100,9 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
         echo "==========================================="
         echo "[*] Downloading SukiSU Nova setup script..."
         KSU_SETUP_TMP=$(mktemp)
-        if curl -LSs -o "$KSU_SETUP_TMP" "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/main/kernel/setup.sh" && [ -s "$KSU_SETUP_TMP" ]; then
-            echo "[+] SukiSU Nova script retrieved successfully."
-            bash "$KSU_SETUP_TMP"
+        if curl -LSs -o "$KSU_SETUP_TMP" "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/builtin/kernel/setup.sh" && [ -s "$KSU_SETUP_TMP" ]; then
+            echo "[+] SukiSU Nova (builtin) script retrieved successfully."
+            bash "$KSU_SETUP_TMP" builtin
             rm -f "$KSU_SETUP_TMP"
         else
             echo "[-] Failed to retrieve valid SukiSU Nova setup script!"
@@ -262,16 +262,6 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
     if [ "$KSU_VARIANT" = "custom" ]; then
         scripts/config --file "${OUT_DIR}/.config" \
             -d KSU_PERSISTENT_ADB
-    elif [ "$KSU_VARIANT" = "sukisu" ]; then
-        scripts/config --file "${OUT_DIR}/.config" \
-            -e KPROBES \
-            -e HAVE_KPROBES \
-            -e KRETPROBES \
-            -e KALLSYMS \
-            -e KALLSYMS_ALL \
-            -e KSU \
-            -e KSU_MANUAL_SU \
-            -d KSU_DISABLE_MANAGER
     fi
 fi
 
