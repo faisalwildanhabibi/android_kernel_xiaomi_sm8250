@@ -100,9 +100,10 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
         echo "==========================================="
         echo "[*] Downloading SukiSU Nova setup script..."
         KSU_SETUP_TMP=$(mktemp)
-        if curl -LSs -o "$KSU_SETUP_TMP" "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/builtin/kernel/setup.sh" && [ -s "$KSU_SETUP_TMP" ]; then
-            echo "[+] SukiSU Nova (builtin) script retrieved successfully."
-            bash "$KSU_SETUP_TMP" builtin
+        if curl -LSs -o "$KSU_SETUP_TMP" "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/builtin-new/kernel/setup.sh" && [ -s "$KSU_SETUP_TMP" ]; then
+            echo "[+] SukiSU Nova (builtin-new) script retrieved successfully."
+            sed -i 's|git clone https://github.com/SukiSU-Nova/SukiSU-Nova &&|git clone https://github.com/SukiSU-Nova/SukiSU-Nova KernelSU \&\&|' "$KSU_SETUP_TMP"
+            bash "$KSU_SETUP_TMP" builtin-new
             rm -f "$KSU_SETUP_TMP"
         else
             echo "[-] Failed to retrieve valid SukiSU Nova setup script!"
