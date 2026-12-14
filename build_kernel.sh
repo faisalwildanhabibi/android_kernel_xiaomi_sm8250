@@ -262,11 +262,30 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
     if [ "$KSU_VARIANT" = "custom" ]; then
         scripts/config --file "${OUT_DIR}/.config" \
             -d KSU_PERSISTENT_ADB
+    elif [ "$KSU_VARIANT" = "sukisu" ]; then
+        scripts/config --file "${OUT_DIR}/.config" \
+            -e KPROBES \
+            -e HAVE_KPROBES \
+            -e KRETPROBES \
+            -e KALLSYMS \
+            -e KALLSYMS_ALL \
+            -e KSU \
+            -e KSU_MANUAL_SU \
+            -d KSU_DISABLE_MANAGER
     fi
 fi
 
 : > .scmversion
 make "${MAKE_OPTS[@]}" olddefconfig
+
+if [ "$ENABLE_KSU" -eq 1 ]; then
+    if ! grep -q "^CONFIG_KSU=y" "${OUT_DIR}/.config"; then
+        echo "[!] Error: CONFIG_KSU=y was dropped by olddefconfig!"
+        grep -E "CONFIG_KSU|CONFIG_KPROBES|CONFIG_MODULES" "${OUT_DIR}/.config" || true
+        exit 1
+    fi
+    echo "[+] Verified CONFIG_KSU=y in ${OUT_DIR}/.config"
+fi
 
 echo "==========================================="
 echo " [*] Starting Kernel Compilation"
